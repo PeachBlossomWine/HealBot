@@ -75,6 +75,8 @@ end
 
 -- Track mob buffs for dispel action
 function handle_dispel_action(act)
+	-- Only monster spells (4) and monster TP moves (11) matter; skip the rest before any mob lookups.
+	if act.category ~= 4 and act.category ~= 11 then return end
 	for _,targ in pairs(act.targets) do
 		local target = windower.ffxi.get_mob_by_id(targ.id) or nil
 		local valid_target = act.valid_target
@@ -113,7 +115,9 @@ function handle_outgoing_chunk(id, data)
 end
 
 function handleActionOther(act)
-	if S{185}:contains(act.targets[1].actions[1].message) then -- WS
+	-- Accepts lor_packets.parse_action_full output (message_id) or windower.packets.parse_action (message).
+	local first = act.targets[1] and act.targets[1].actions[1]
+	if first and (first.message or first.message_id) == 185 then -- WS
 		local tid = act.targets[1].id 	--WS target
         local ws_dmg = act.targets[1].actions[1].param -- WS DMG
         local actor = act.actor_id 	-- WS initiator
@@ -136,7 +140,7 @@ end
     :param data: raw packet contents
 --]]
 function handle_incoming_chunk(id, data)
-    if S{0x28,0x29}:contains(id) then   --Action / Action Message
+    if id == 0x28 or id == 0x29 then   --Action / Action Message
         local monitored_ids = hb.getMonitoredIds()
         local ai = get_action_info(id, data)
         healer:update_status(id, ai)
@@ -148,7 +152,7 @@ function handle_incoming_chunk(id, data)
         end
         if id == 0x28 then
             processAction(ai, monitored_ids)
-			handleActionOther(windower.packets.parse_action(data))
+			handleActionOther(ai)   -- reuse the parse above instead of parsing the packet again
         elseif id == 0x29 then
             processMessage(ai, monitored_ids)
         end
@@ -200,6 +204,8 @@ function handle_incoming_chunk(id, data)
             buffs.process_buff_packet(id, new_buffs_list)
         end
 	elseif id == 0x00E then
+		-- Mask byte 0x0A: bit 2 = HP/Status, bit 5 = despawn. Skip position-only updates before the full parse.
+		if bit.band(data:byte(0x0A + 1), 0x24) == 0 then return end
 		local packet = packets.parse('incoming', data)
 		local hp_status_flag = bit.band(packet['Mask'], 4) > 0
 		local name_flag = bit.band(packet['Mask'], 8) > 0

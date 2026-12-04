@@ -106,7 +106,7 @@ hb._events['zone'] = windower.register_event('zone change', function(new_id, old
         elseif settings.deactivateIndoors and indoor_zones:contains(zone_info.zone) then
             hb.active = false
         elseif settings.activateOutdoors and not indoor_zones:contains(zone_info.zone) then
-            hb.active = true
+            hb.activate()	-- PBW: was hb.active = true, which skipped setting the cure modes
         end
     end
 end)
@@ -281,6 +281,8 @@ function hb.activate()
                 settings.healing.modega = 'bluega'
             else
 				atc('Disabling cures/curagas/na - no job/sub job available')
+				settings.healing.mode = 'cure'	-- PBW: never leave the cure modes unset (curing is disabled below)
+				settings.healing.modega = 'curaga'
                 disableCommand('cure', true)
 				disableCommand('curaga', true)
 				disableCommand('na', true)

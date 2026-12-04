@@ -1,4 +1,7 @@
 return {
+    ["Abyssic Cluster"] = S{
+        2
+    },
     ["Achamoth"] = S{
         2
     },
@@ -483,6 +486,9 @@ return {
     ["Heqet"] = S{
         2
     },
+    ["Hilltroll Mirror Guard"] = S{
+        2
+    },
     ["Hrosshvalur"] = S{
         2
     },
@@ -694,6 +700,10 @@ return {
     ["Sarameya"] = S{
         194
     },
+    ["Seed Crystal"] = S{
+        4,
+        13
+    },
     ["Sere Stump"] = S{
         194
     },
@@ -729,6 +739,9 @@ return {
     },
     ["U Bnai"] = S{
         7
+    },
+    ["Urd"] = S{
+        2
     },
     ["Vampyr Jarl"] = S{
         2
@@ -831,6 +844,9 @@ return {
         5,
         13
     },
+    ["Woodtroll Mirror Guard"] = S{
+        2
+    },
     ["Wopket"] = S{
         28
     },
@@ -839,6 +855,9 @@ return {
     },
     ["Xee Khoyi the Shrouded"] = S{
         2
+    },
+    ["Yilbegan"] = S{
+        4
     },
     ["_comment"] = "This file is automatically updated with buff IDs as immunities are discovered"
 }

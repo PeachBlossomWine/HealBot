@@ -216,7 +216,7 @@ function cu.get_cure_queue()
     local hp_table = cu.get_missing_hps()
 	local curagaTarget
 	local curagaMembers
-    if (not settings.disable.curaga) and (settings.healing.max[settings.healing.modega] > 0) then
+    if (not settings.disable.curaga) and settings.healing.modega and ((settings.healing.max[settings.healing.modega] or 0) > 0) then -- PBW: modega is unset on jobs with no cures
         local spell, p, cmembers = cu.pick_best_curaga_possibility()
         if spell ~= nil then
 			curagaTarget = p.name
@@ -226,6 +226,7 @@ function cu.get_cure_queue()
     end
 	for name,p in pairs(hp_table) do
         if p.hpp < 80 then
+            if not settings.healing.mode then break end -- PBW: no single-target cure mode on this job
             local tier = cu.get_cure_tier_for_hp(p.missing, settings.healing.mode)
             if tier >= settings.healing.min[settings.healing.mode] then
                 local spell = cu.get_usable_cure(tier, settings.healing.mode)
